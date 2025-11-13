@@ -2,6 +2,7 @@ package com.finan.orcamento.service;
 
 import com.finan.orcamento.model.UsuarioModel;
 import com.finan.orcamento.repositories.UsuarioRepository;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +36,16 @@ public class UsuarioService {
         newUsuarioModel.setNomeUsuario(usuarioModel.getNomeUsuario());
         return usuarioRepository.save(newUsuarioModel);
     }
+    
+    
+
     public void deletaUsuario(Long id){
         usuarioRepository.deleteById(id);
+    }
+
+    public UsuarioModel buscarPorNome(String nome) {
+        List<UsuarioModel> usuarios = usuarioRepository.findByNomeUsuarioContaining(nome);
+        usuarios.forEach(usuario -> Hibernate.initialize(usuario.getOrcamentos()));
+        return (UsuarioModel) usuarios;
     }
 }

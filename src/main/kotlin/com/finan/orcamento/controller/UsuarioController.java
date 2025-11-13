@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 
 @Controller
@@ -23,6 +24,8 @@ public class UsuarioController {
     @GetMapping
     public String getUsuarioPage(Model model) {
         model.addAttribute("usuarioModel", new UsuarioModel());
+        List<UsuarioModel> usuarios = usuarioService.buscarUsuario();
+        model.addAttribute("usuarios", usuarios);
         return "usuarioPage";
     }
 
@@ -32,11 +35,30 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.cadastrarUsuario(usuarioModel));
     }
 
-    @GetMapping("pesquisa")
-    public String listarUsuarios(Model model) {
+    @GetMapping("/{id:\\\\d+}")
+    public String getUsuarioParaEdicao(@PathVariable("id") Long id, Model model) {
+        UsuarioModel usuario = usuarioService.buscaId(id);
+        model.addAttribute("usuarioModel", usuario);
+
         List<UsuarioModel> usuarios = usuarioService.buscarUsuario();
         model.addAttribute("usuarios", usuarios);
+
+        return "usuarioPage";
+    }
+
+    // Rota de pesquisa por nome
+    @GetMapping("/buscarPorNome")
+    public String buscarPorNome(@RequestParam("nome") String nome, Model model) {
+        UsuarioModel usuarioEncontrado = usuarioService.buscarPorNome(nome);
+
+        if (usuarioEncontrado != null) {
+            model.addAttribute("usuarios", Collections.singletonList(usuarioEncontrado));
+        } else {
+            model.addAttribute("usuarios", Collections.emptyList());
+        }
+
         model.addAttribute("usuarioModel", new UsuarioModel());
         return "usuarioPage";
     }
+
 }
